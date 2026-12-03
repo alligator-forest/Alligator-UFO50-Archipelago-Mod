@@ -34,19 +34,42 @@ gml_Object_o02_Game_Draw_0:
       scrStringDraw(112, 128 + _yshift, "survival_mode");
       scrStringDraw(112, 80 + _yshift, "instructions");
     code:
+      draw_set_color(global.palette[26]);
+      scrStringDrawVal(16, 16, "win_bonus_x", get_item_count(12));
+      scrStringDrawVal(16, 32, "extra_units", get_item_count(11) * 10);
+      scrStringDrawVal(16, 48, "extra_flag_x", get_item_count(10));
+      draw_set_color(c_white);
       scrStringDraw(112, 80 + _yshift, "instructions");
       if(!has_item(8))
-        draw_set_color(global.palette[16])
+        draw_set_color(global.palette[16]);
       scrStringDraw(112, 112 + _yshift, "ranked_mode");
-      draw_set_color(c_white)
+      draw_set_color(c_white);
       if(!has_item(9))
-        draw_set_color(global.palette[16])
+        draw_set_color(global.palette[16]);
       scrStringDraw(112, 128 + _yshift, "survival_mode");
   - type: findreplace
     find: |-
       scrStringDrawVal(232, 96 + _yshift, "level_x", min(SINGLE_PLAYER_LEVELS, highestLevel));
     code: |-
       scrStringDrawVal(232, 96 + _yshift, "level_x", min(SINGLE_PLAYER_LEVELS, levelsWon));
+  - type: findreplacetrim
+    find: |-
+      draw_sprite(scr02_GetSprite(i, 0), 0, (drawX * 32) + startX, (drawY * 32) + startY);
+      drawX -= 1;
+        
+      if (drawX < 0)
+    code: |-
+      if(has_item(i) || i == RED_GRUNTS)
+      {
+        draw_sprite(scr02_GetSprite(i, 0), 0, (drawX * 32) + startX, (drawY * 32) + startY);
+        if(get_item_count(i) > 1 || (i == RED_GRUNTS && has_item(i)))
+          draw_sprite(s02_HPPromoted, 0, (drawX * 32) + startX, (drawY * 32) + startY);
+      }
+      else
+        draw_sprite_ext(scr02_GetSprite(i, 0), 0, (drawX * 32) + startX, (drawY * 32) + startY, 1, 1, 1, global.palette[16], 1);
+      drawX -= 1;
+
+      if (drawX < 0)
 gml_Object_o02_Game_Other_10:
   - type: findreplace
     find: |-
@@ -99,11 +122,48 @@ gml_Object_o02_Game_Other_13:
     code: |-
       if(turnCounter % 25 == 0 && turnCounter < 151 && !is_location_collected(turnCounter / 25 + 49))
         collect_location(turnCounter / 25 + 49);
-  - type: findappend
+  - type: findreplacetrim
     find: |-
-      var attempts = 0;
+      while (scr02_GetUnit(LEFT_EDGE + 16, TOP_EDGE + (32 * redRow) + 16, o02___Unit) && attempts <= 5)
+      {
+          redRow += 1;
+          attempts += 1;
+          
+          if (redRow > 5)
+              redRow = 0;
+      }
+      
+      if (attempts <= 5)
+      {
+          if (bagRandom)
+          {
+              unitType = ds_list_find_value(unitPool[RED], bagIndex[RED]);
+              bagIndex[RED]++;
+              
+              if (bagIndex[RED] == ds_list_size(unitPool[RED]))
+              {
+                  bagIndex[RED] = 0;
+                  scrShuffle(unitPool[RED]);
+              }
+          }
+          else
+          {
+              roll = scrIRandomRange(0, ds_list_size(unitPool[RED]) - 1);
+              unitType = ds_list_find_value(unitPool[RED], roll);
+          }
+          
+          if (hasHero && heroCounter[RED] >= heroCost[RED])
+          {
+              scrSfx(soundHeroAppears, 75);
+              heroCounter[RED] -= heroCost[RED];
+              unitType = RED_HERO;
+              heroAnnouncementTimer = 160;
+          }
+          
+          scr02_CreateUnit(unitType, LEFT_EDGE, TOP_EDGE + (32 * redRow));
+      }
     code: |-
-      var numRedUnits = 0;
+      var numRedUnits = 1;
       if(turnCounter % 10 >= 10 - get_item_count(11))
         numRedUnits++;
       
