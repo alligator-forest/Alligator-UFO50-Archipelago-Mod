@@ -25,7 +25,7 @@ gml_Object_o02_Game_Draw_0:
     find: |-
       draw_set_color(global.palette[26]);
     code:
-      if(levelsComplete[lvl])
+      if(lvl < 25 && levelsComplete[lvl])
         draw_set_color(global.palette[2]);
       else
   - type: findreplacetrim
@@ -35,7 +35,7 @@ gml_Object_o02_Game_Draw_0:
       scrStringDraw(112, 80 + _yshift, "instructions");
     code:
       draw_set_color(global.palette[26]);
-      scrStringDrawVal(16, 16, "win_bonus_x", get_item_count(12));
+      scrStringDrawVal(16, 16, "win_bonus_x", get_item_count(12) * 5);
       scrStringDrawVal(16, 32, "extra_units", get_item_count(11) * 10);
       scrStringDrawVal(16, 48, "extra_flag_x", get_item_count(10));
       draw_set_color(c_white);
@@ -218,32 +218,6 @@ gml_Object_o02_Game_Other_14:
     code: |-
       levelsWon++;
       collect_location(lvl);
-  - type: findreplacetrim
-    find: |-
-      if (lvl == GARDEN_GOAL)
-        scrWin(global.GARDEN_WIN);
-    code: |-
-      if (levelsWon == GARDEN_GOAL)
-      {
-        collect_location(997);
-        scrWin(global.GARDEN_WIN);
-      }
-  - type: findreplacetrim
-    find: |-
-      if (lvl > TOTAL_LEVELS)
-      {
-    code: |-
-      if (levelsWon == TOTAL_LEVELS)
-      {
-        collect_location(998);
-  - type: findreplace
-    find: |-
-      scrWin(2);
-    code: |-
-      {
-        collect_location(999);
-        scrWin(2);
-      }
   - type: findappend
     find: |-
       rankDelta = 2;
