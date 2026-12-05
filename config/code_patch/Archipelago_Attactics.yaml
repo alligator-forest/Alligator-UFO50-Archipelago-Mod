@@ -237,3 +237,8 @@ gml_Object_o02_Game_Other_14:
           collect_location(i);
         }
       }
+  - type: findreplace
+    find: |-
+      if (castleRedHP == 3)
+    code: |-
+      if (castleRedHP >= 3)
